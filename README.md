@@ -29,3 +29,9 @@ npm install
 cp .env.example .env
 # Update .env with your PostgreSQL credentials
 npm run dev
+
+### 3. Running the Full-Stack Application
+1. Navigate to `server/` and install dependencies: `npm install`
+2. Configure `.env` using `.env.example`
+3. Start the server: `npm run dev`
+4. Open `http://localhost:5000` in your browser.

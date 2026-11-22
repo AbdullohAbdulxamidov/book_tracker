@@ -1,0 +1,19 @@
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.card {
+    border-radius: 10px;
+}
+
+.badge-reading {
+    background-color: #0d6efd;
+}
+
+.badge-completed {
+    background-color: #198754;
+}
+
+.badge-planned {
+    background-color: #6c757d;
+}
