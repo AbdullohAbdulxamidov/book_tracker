@@ -65,11 +65,15 @@ app.get('/api/health', async (req, res) => {
 // Frontend static fayllarini Express orqali uzatish
 app.use(express.static(path.join(__dirname, '../client')));
 
-// Barcha boshqa SPA marshrutlarini index.html ga yo'naltirish
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '../client/index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+// Lokal muhitda portga ulanish, Vercel'da esa serverless eksport
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
