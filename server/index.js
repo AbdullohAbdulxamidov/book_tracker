@@ -65,7 +65,7 @@ app.get('/api/health', async (req, res) => {
 // Frontend static fayllarini Express orqali uzatish
 app.use(express.static(path.join(__dirname, '../client')));
 
-app.get('*', (req, res) => {
+app.get('/{*splat}', (req, res) => {
   res.sendFile(path.join(__dirname, '../client/index.html'));
 });
 
