@@ -17,3 +17,116 @@ body {
 .badge-planned {
     background-color: #6c757d;
 }
+
+/* Floating alert: tepada, gorizontal markazda; sahifa kontentini surmaydi */
+#alertBox {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1080;
+    margin: 0;
+    width: max-content;
+    max-width: min(500px, calc(100vw - 40px));
+    text-align: center;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+/* Parolni ko'rsatish/yashirish tugmasi (input ichida, o'ng tomonda) */
+.password-input {
+    padding-right: 2.5rem;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    transform: translateY(-50%);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #6c757d;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+    color: #212529;
+}
+
+/* Edge/IE ning o'z "reveal" tugmasini yashirish (ikki ko'z ikonkasi chiqmasligi uchun) */
+.password-input::-ms-reveal,
+.password-input::-ms-clear {
+    display: none;
+}
+
+/* Tasdiqlash modallari kartalar bilan bir xil burchak radiusida */
+.confirm-modal .modal-content {
+    border-radius: 10px;
+}
+
+/* Kitoblar jadvali: Title & Author ustuni kontentga moslashadi (eng uzun nom/muallifgacha),
+   lekin jadval kengligining 45% idan oshmaydi - undan uzun matn chiroyli tarzda qatorga o'tadi */
+.table-responsive {
+    container-type: inline-size;
+}
+
+.books-table .col-title {
+    width: 1%; /* ustunni kontent kengligigacha qisqartiradi */
+    padding-right: 1.5rem;
+}
+
+.books-table th.col-title {
+    white-space: nowrap; /* sarlavha qisqa nomlarda ikki qatorga bo'linmasligi uchun */
+}
+
+.books-table .title-cell {
+    width: max-content;
+    max-width: 320px; /* cqw qo'llab-quvvatlanmaydigan brauzerlar uchun */
+    max-width: max(45cqw, 313px); /* 45% (768px dan tor ekranda: 696px * 45%) */
+    overflow-wrap: anywhere;
+}
+
+/* Yangi qo'shilgan / tahrirlangan yozuvni yumshoq ajratib ko'rsatish */
+@keyframes recordFlash {
+    0% {
+        background-color: rgba(13, 110, 253, 0.18);
+        opacity: 0.35;
+    }
+
+    20% {
+        background-color: rgba(13, 110, 253, 0.18);
+        opacity: 1;
+    }
+
+    100% {
+        background-color: var(--flash-end-bg, #fff);
+        opacity: 1;
+    }
+}
+
+.books-table tr.record-flash > td {
+    --flash-end-bg: var(--bs-table-bg);
+    animation: recordFlash 1.2s ease-out;
+}
+
+.list-group-item.record-flash {
+    --flash-end-bg: var(--bs-list-group-bg);
+    animation: recordFlash 1.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .books-table tr.record-flash > td,
+    .list-group-item.record-flash {
+        animation: none;
+    }
+}
+
+/* 768px dan tor ekranlarda jadval 768px dagi kengligini saqlaydi va gorizontal scroll paydo bo'ladi
+   (768px viewport: 720px container - 2 x 12px padding = 696px) */
+@media (max-width: 767.98px) {
+    .table-responsive > .books-table {
+        min-width: 696px;
+    }
+}

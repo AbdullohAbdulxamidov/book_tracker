@@ -29,3 +29,14 @@ CREATE TABLE books (
     status VARCHAR(20) DEFAULT 'Plan to Read',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- 4. Login Attempts Table (server-side brute-force lockout: 3 failures => 1 hour block)
+-- Also created automatically at runtime by server/loginGuard.js (CREATE TABLE IF NOT EXISTS).
+CREATE TABLE IF NOT EXISTS login_attempts (
+    email VARCHAR(254) NOT NULL,
+    ip_address VARCHAR(64) NOT NULL,
+    failed_count INT NOT NULL DEFAULT 0,
+    locked_until TIMESTAMPTZ,
+    last_attempt_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (email, ip_address)
+);

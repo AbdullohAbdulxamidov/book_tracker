@@ -12,13 +12,24 @@ function getHeaders(isJson = true) {
     return headers;
 }
 
+// Javob JSON bo'lmasa ham (masalan, proxy xatosi) ilova yiqilmasligi uchun
+async function parseResponse(res) {
+    let data = {};
+    try {
+        data = await res.json();
+    } catch {
+        data = {};
+    }
+    return { ok: res.ok, status: res.status, data };
+}
+
 export async function loginUser(email, password) {
     const res = await fetch(`${API_BASE}/auth/login`, {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify({ email, password })
     });
-    return { ok: res.ok, data: await res.json() };
+    return parseResponse(res);
 }
 
 export async function registerUser(name, email, password) {
@@ -27,12 +38,12 @@ export async function registerUser(name, email, password) {
         headers: getHeaders(),
         body: JSON.stringify({ name, email, password })
     });
-    return { ok: res.ok, data: await res.json() };
+    return parseResponse(res);
 }
 
 export async function fetchCategories() {
     const res = await fetch(`${API_BASE}/categories`, { headers: getHeaders(false) });
-    return { ok: res.ok, status: res.status, data: await res.json() };
+    return parseResponse(res);
 }
 
 export async function createCategory(name) {
@@ -41,7 +52,7 @@ export async function createCategory(name) {
         headers: getHeaders(),
         body: JSON.stringify({ name })
     });
-    return { ok: res.ok, data: await res.json() };
+    return parseResponse(res);
 }
 
 export async function removeCategory(id) {
@@ -54,7 +65,7 @@ export async function removeCategory(id) {
 
 export async function fetchBooks() {
     const res = await fetch(`${API_BASE}/books`, { headers: getHeaders(false) });
-    return { ok: res.ok, status: res.status, data: await res.json() };
+    return parseResponse(res);
 }
 
 export async function createBook(bookData) {
@@ -63,7 +74,7 @@ export async function createBook(bookData) {
         headers: getHeaders(),
         body: JSON.stringify(bookData)
     });
-    return { ok: res.ok, data: await res.json() };
+    return parseResponse(res);
 }
 
 export async function updateBook(id, bookData) {
@@ -72,7 +83,7 @@ export async function updateBook(id, bookData) {
         headers: getHeaders(),
         body: JSON.stringify(bookData)
     });
-    return { ok: res.ok, data: await res.json() };
+    return parseResponse(res);
 }
 
 export async function removeBook(id) {

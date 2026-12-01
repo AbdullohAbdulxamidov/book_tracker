@@ -9,11 +9,13 @@ const pool = require('./db');
 const authRoutes = require('./routes/authRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const bookRoutes = require('./routes/bookRoutes');
+const { ensureTable: ensureLoginAttemptsTable } = require('./loginGuard');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Render kabi reverse proxy ortida mijoz IP manzilini to'g'ri aniqlash
+// Vercel/Render kabi reverse proxy ortida mijoz IP manzilini to'g'ri aniqlash
+// (login brute-force blokirovkasi req.ip ga tayanadi)
 app.set('trust proxy', 1);
 
 // 1. HTTP Security Headers (Bootstrap CDN ishlashi uchun CSP moslangan)
@@ -62,11 +64,22 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+// Noma'lum API yo'llari index.html emas, JSON 404 qaytaradi
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API endpoint not found' });
+});
+
 // Frontend static fayllarini Express orqali uzatish
 app.use(express.static(path.join(__dirname, '../client')));
 
+// SPA fallback: "/", "/register" va boshqa frontend yo'llari index.html ni oladi (404 bo'lmaydi)
 app.get('/{*splat}', (req, res) => {
   res.sendFile(path.join(__dirname, '../client/index.html'));
+});
+
+// Brute-force himoyasi jadvalini oldindan tayyorlab qo'yish (xato bo'lsa, birinchi login so'rovida qayta urinadi)
+ensureLoginAttemptsTable().catch((err) => {
+  console.error('Failed to prepare login_attempts table:', err.message);
 });
 
 // Lokal muhitda portga ulanish, Vercel'da esa serverless eksport

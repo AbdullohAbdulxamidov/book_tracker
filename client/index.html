@@ -17,15 +17,15 @@
             <a class="navbar-brand fw-bold" href="#">BookTracker</a>
             <div id="navUserSection" class="d-none align-items-center gap-3">
                 <span class="text-light small" id="welcomeText"></span>
-                <button class="btn btn-outline-light btn-sm" id="logoutBtn">Logout</button>
+                <button class="btn btn-outline-light btn-sm" id="logoutBtn" type="button">Logout</button>
             </div>
         </div>
     </nav>
 
-    <div class="container my-4">
-        <!-- Xabarlar oynasi -->
-        <div id="alertBox" class="alert d-none" role="alert"></div>
+    <!-- Xabarlar oynasi (fixed/floating, tepada markazda - sahifa kontentini surmaydi) -->
+    <div id="alertBox" class="alert d-none" role="alert" aria-live="assertive"></div>
 
+    <div class="container my-4">
         <!-- 1. AUTH SECTION (Login & Register) -->
         <div id="authSection" class="row justify-content-center mt-5">
             <div class="col-md-5">
@@ -43,12 +43,33 @@
                         <!-- Login Form -->
                         <form id="loginForm" novalidate>
                             <div class="mb-3">
-                                <label class="form-label">Email</label>
-                                <input type="email" class="form-control" id="loginEmail" required />
+                                <label class="form-label" for="loginEmail">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="loginEmail" autocomplete="email" />
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Password</label>
-                                <input type="password" class="form-control" id="loginPassword" required minlength="6" />
+                                <label class="form-label" for="loginPassword">Password <span class="text-danger">*</span></label>
+                                <div class="position-relative" data-field>
+                                    <input type="password" class="form-control password-input" id="loginPassword"
+                                        autocomplete="current-password" />
+                                    <button type="button" class="password-toggle" data-target="loginPassword"
+                                        aria-label="Show password">
+                                        <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                            fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path
+                                                d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z" />
+                                            <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0" />
+                                        </svg>
+                                        <svg class="icon-eye-slash d-none" xmlns="http://www.w3.org/2000/svg" width="16"
+                                            height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path
+                                                d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z" />
+                                            <path
+                                                d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829" />
+                                            <path
+                                                d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z" />
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
                             <button type="submit" class="btn btn-primary w-100">Sign In</button>
                         </form>
@@ -56,16 +77,38 @@
                         <!-- Register Form -->
                         <form id="registerForm" class="d-none" novalidate>
                             <div class="mb-3">
-                                <label class="form-label">Full Name</label>
-                                <input type="text" class="form-control" id="regName" required minlength="2" />
+                                <label class="form-label" for="regName">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="regName" autocomplete="name" />
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Email</label>
-                                <input type="email" class="form-control" id="regEmail" required />
+                                <label class="form-label" for="regEmail">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="regEmail" autocomplete="email" />
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Password (min 6 chars)</label>
-                                <input type="password" class="form-control" id="regPassword" required minlength="6" />
+                                <label class="form-label" for="regPassword">Password (min 6 chars) <span
+                                        class="text-danger">*</span></label>
+                                <div class="position-relative" data-field>
+                                    <input type="password" class="form-control password-input" id="regPassword"
+                                        autocomplete="new-password" />
+                                    <button type="button" class="password-toggle" data-target="regPassword"
+                                        aria-label="Show password">
+                                        <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                            fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path
+                                                d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z" />
+                                            <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0" />
+                                        </svg>
+                                        <svg class="icon-eye-slash d-none" xmlns="http://www.w3.org/2000/svg" width="16"
+                                            height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                            <path
+                                                d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z" />
+                                            <path
+                                                d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829" />
+                                            <path
+                                                d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z" />
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
                             <button type="submit" class="btn btn-success w-100">Create Account</button>
                         </form>
@@ -110,10 +153,12 @@
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-header bg-white fw-semibold">Manage Categories</div>
                         <div class="card-body">
-                            <form id="categoryForm" class="d-flex gap-2 mb-3">
-                                <input type="text" class="form-control form-control-sm" id="categoryName"
-                                    placeholder="e.g. Programming" required />
-                                <button type="submit" class="btn btn-dark btn-sm">Add</button>
+                            <form id="categoryForm" class="mb-3" novalidate>
+                                <div class="d-flex gap-2" data-field>
+                                    <input type="text" class="form-control form-control-sm" id="categoryName"
+                                        placeholder="e.g. Programming" />
+                                    <button type="submit" class="btn btn-dark btn-sm">Add</button>
+                                </div>
                             </form>
                             <ul class="list-group list-group-flush small" id="categoryList"></ul>
                         </div>
@@ -122,24 +167,29 @@
                     <div class="card border-0 shadow-sm">
                         <div class="card-header bg-white fw-semibold">Add New Book</div>
                         <div class="card-body">
-                            <form id="bookForm">
+                            <form id="bookForm" novalidate>
                                 <div class="mb-2">
-                                    <label class="form-label small">Book Title *</label>
-                                    <input type="text" class="form-control form-control-sm" id="bookTitle" required />
+                                    <label class="form-label small" for="bookTitle">Book Title <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="bookTitle" />
                                 </div>
                                 <div class="mb-2">
-                                    <label class="form-label small">Author *</label>
-                                    <input type="text" class="form-control form-control-sm" id="bookAuthor" required />
+                                    <label class="form-label small" for="bookAuthor">Author <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="bookAuthor" />
                                 </div>
                                 <div class="mb-2">
-                                    <label class="form-label small">Category</label>
+                                    <label class="form-label small" for="bookCategory">Category <span
+                                            class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="bookCategory">
-                                        <option value="">-- No Category --</option>
+                                        <option value="" selected disabled>Select Category</option>
                                     </select>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label small">Status</label>
+                                    <label class="form-label small" for="bookStatus">Status <span
+                                            class="text-danger">*</span></label>
                                     <select class="form-select form-select-sm" id="bookStatus">
+                                        <option value="" selected disabled>Select Status</option>
                                         <option value="Plan to Read">Plan to Read</option>
                                         <option value="Reading">Reading</option>
                                         <option value="Completed">Completed</option>
@@ -159,7 +209,7 @@
                             <span class="fw-semibold">My Bookshelf</span>
                             <div class="d-flex gap-2">
                                 <input type="text" class="form-control form-control-sm" id="searchInput"
-                                    placeholder="Search title or author..." />
+                                    placeholder="Search" />
                                 <select class="form-select form-select-sm" id="filterStatus">
                                     <option value="ALL">All Statuses</option>
                                     <option value="Reading">Reading</option>
@@ -170,10 +220,10 @@
                         </div>
                         <div class="card-body p-0">
                             <div class="table-responsive">
-                                <table class="table table-hover align-middle mb-0">
+                                <table class="table table-hover align-middle mb-0 books-table">
                                     <thead class="table-light small">
                                         <tr>
-                                            <th>Title & Author</th>
+                                            <th class="col-title">Title & Author</th>
                                             <th>Category</th>
                                             <th>Status</th>
                                             <th class="text-end">Actions</th>
@@ -182,8 +232,7 @@
                                     <tbody id="booksTableBody"></tbody>
                                 </table>
                             </div>
-                            <p id="emptyMessage" class="text-center text-muted my-4 d-none">No books found. Add your
-                                first book!</p>
+                            <p id="emptyMessage" class="text-center text-muted my-4 d-none">No books found.</p>
                         </div>
                     </div>
                 </div>
@@ -200,23 +249,27 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="editBookForm">
+                    <form id="editBookForm" novalidate>
                         <input type="hidden" id="editBookId" />
                         <div class="mb-3">
-                            <label class="form-label">Title</label>
-                            <input type="text" class="form-control" id="editBookTitle" required />
+                            <label class="form-label" for="editBookTitle">Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editBookTitle" />
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Author</label>
-                            <input type="text" class="form-control" id="editBookAuthor" required />
+                            <label class="form-label" for="editBookAuthor">Author <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editBookAuthor" />
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Category</label>
-                            <select class="form-select" id="editBookCategory"></select>
+                            <label class="form-label" for="editBookCategory">Category <span
+                                    class="text-danger">*</span></label>
+                            <select class="form-select" id="editBookCategory">
+                                <option value="" selected disabled>Select Category</option>
+                            </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Status</label>
+                            <label class="form-label" for="editBookStatus">Status <span class="text-danger">*</span></label>
                             <select class="form-select" id="editBookStatus">
+                                <option value="" disabled>Select Status</option>
                                 <option value="Plan to Read">Plan to Read</option>
                                 <option value="Reading">Reading</option>
                                 <option value="Completed">Completed</option>
@@ -224,6 +277,69 @@
                         </div>
                         <button type="submit" class="btn btn-primary w-100">Update Changes</button>
                     </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Category Confirmation Modal -->
+    <div class="modal fade confirm-modal" id="deleteCategoryModal" tabindex="-1"
+        aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-sm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteCategoryModalLabel">Delete Category</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Are you sure you want to delete <strong id="deleteCategoryName"></strong>?
+                        Books in this category will become Uncategorized.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteCategoryBtn">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Book Confirmation Modal -->
+    <div class="modal fade confirm-modal" id="deleteBookModal" tabindex="-1" aria-labelledby="deleteBookModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-sm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteBookModalLabel">Delete Book</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Are you sure you want to delete <strong id="deleteBookTitle"></strong>?
+                        This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteBookBtn">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="modal fade confirm-modal" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-sm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logoutModalLabel">Logout</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Are you sure you want to log out of <strong>BookTracker</strong>?
+                        You will need to sign in again to access your bookshelf.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="confirmLogoutBtn">Logout</button>
                 </div>
             </div>
         </div>
