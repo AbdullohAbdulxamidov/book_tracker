@@ -12,14 +12,14 @@ export function showAlert(message, type = 'danger') {
     const alertBox = document.getElementById('alertBox');
     alertBox.textContent = message;
     alertBox.className = `alert alert-${type}`;
-    clearTimeout(alertTimer); // yangi xabar eski taymer tufayli erta yopilib qolmasligi uchun
+    clearTimeout(alertTimer); // prevents a new alert from closing early due to an old timer
     alertTimer = setTimeout(() => alertBox.classList.add('d-none'), 4000);
 }
 
 // ---------- Loading state for async buttons ----------
 /**
- * Tugmani so'rov davomida o'chiradi, spinner + matn ko'rsatadi va
- * natijadan qat'i nazar (finally) asl holatiga qaytaradi.
+- Disables the button during the request, shows a spinner + text, and
+- restores its original state regardless of outcome (finally).
  */
 export async function withLoading(button, loadingText, task) {
     const originalHtml = button.innerHTML;
@@ -37,14 +37,14 @@ export async function withLoading(button, loadingText, task) {
     }
 }
 
-// Yangi/yangilangan yozuvni qisqa animatsiya bilan ajratib ko'rsatish
+// Briefly highlights a newly added/updated record with an animation
 function flash(el) {
     el.classList.add('record-flash');
     el.addEventListener('animationend', () => el.classList.remove('record-flash'), { once: true });
 }
 
 // ---------- Inline field validation ----------
-// Xato matni input ostiga (yoki [data-field] o'ramining ostiga) chiqariladi
+// Error text is placed below the input (or below the [data-field] wrapper)
 function errorAnchor(input) {
     return input.closest('[data-field]') || input;
 }
@@ -99,7 +99,7 @@ export function showAuthTab(tab) {
     document.getElementById('registerForm').classList.toggle('d-none', isLogin);
 }
 
-// Select'ni placeholder + kategoriyalar bilan qayta to'ldiradi, tanlangan qiymatni saqlab qoladi
+// Repopulates the select with placeholder + categories while preserving the selected value
 function fillCategorySelect(select, categories) {
     const previous = select.value;
     select.innerHTML = '<option value="" selected disabled>Select Category</option>';
@@ -140,7 +140,7 @@ export function renderBooks(books, onEdit, onDelete, highlightId = null) {
     const search = document.getElementById('searchInput').value.trim().toLowerCase();
     const statusFilter = document.getElementById('filterStatus').value;
 
-    // Avval status bo'yicha, so'ng shu natijalar ichidan qidiruv bo'yicha filtrlash
+    // Filter by status first, then filter those results by search query
     const filtered = books
         .filter(b => statusFilter === 'ALL' || b.status === statusFilter)
         .filter(b =>

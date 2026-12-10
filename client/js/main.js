@@ -12,12 +12,12 @@ let pendingBook = null;
 const ROUTES = { login: '/', register: '/register' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// ---------- Validation rules (xato bo'lsa matn, aks holda '' qaytaradi) ----------
+// ---------- Validation rules (returns error message if invalid, or '' if valid) ----------
 const rules = {
     email: v => (EMAIL_RE.test(v) ? '' : 'Please enter a valid email address.'),
-    // Login: faqat bo'sh emasligi tekshiriladi (uzunlik tekshiruvi yo'q)
+    // Login: only checks that password is not empty (no length check)
     passwordRequired: v => (v ? '' : 'Password is required.'),
-    // Register: kamida 6 ta belgi
+    // Register: at least 6 characters
     newPassword: v => (v.length >= 6 ? '' : 'Password must be at least 6 characters.'),
     fullName: v => (v.length >= 3 ? '' : 'Full name must be at least 3 characters.'),
     minText: (label, min = 3) => v =>
@@ -27,8 +27,8 @@ const rules = {
 };
 
 /**
- * checks: [[inputId, value, ruleFn], ...]
- * Har bir maydon alohida tekshiriladi, xato faqat noto'g'ri maydon ostida chiqadi.
+- checks: [[inputId, value, ruleFn], ...]
+- Each field is validated individually; errors appear only under invalid fields.
  */
 function validateFields(form, checks) {
     ui.clearFieldErrors(form);
@@ -75,13 +75,13 @@ function navigate(path, { replace = false } = {}) {
     history[replace ? 'replaceState' : 'pushState']({}, '', path);
 }
 
-// Login holatiga va URL ga qarab kerakli ko'rinishni chizadi
+// Renders the appropriate view based on login state and URL
 function renderApp({ loadData = true } = {}) {
     const user = getSessionUser();
     ui.toggleAuthView(user);
 
     if (user) {
-        // Tizimga kirgan foydalanuvchi uchun /register yoki boshqa yo'llar -> dashboard (/)
+        // For authenticated users, redirect /register or other paths -> dashboard (/)
         navigate(ROUTES.login, { replace: true });
         if (loadData) refreshDashboard();
         return;
@@ -106,8 +106,8 @@ function goToAuthTab(tab) {
 }
 
 /**
- * Ma'lumotlarni qayta yuklaydi.
- * highlight: { bookId?, categoryId? } - yangi/yangilangan yozuv animatsiya bilan ajratib ko'rsatiladi.
+- Reloads dashboard data.
+- highlight: { bookId?, categoryId? } - highlights the newly added/updated item with an animation.
  */
 async function refreshDashboard(highlight = {}) {
     try {
@@ -131,7 +131,7 @@ function renderBookList(highlightId = null) {
     ui.renderBooks(allBooks, openEditModal, openDeleteBookModal, highlightId);
 }
 
-// Auth ma'lumotlarini tozalash, holatni tiklash va Login (/) ga qaytish
+// Clears auth data, resets state, and returns to Login (/)
 function endSession() {
     localStorage.clear();
     allBooks = [];
@@ -159,14 +159,14 @@ function bindEvents() {
     document.getElementById('showLoginTab').onclick = () => goToAuthTab('login');
     document.getElementById('showRegisterTab').onclick = () => goToAuthTab('register');
 
-    // Brauzer Back/Forward tugmalari
+    // Browser Back/Forward buttons
     window.addEventListener('popstate', () => renderApp({ loadData: false }));
 
-    // Foydalanuvchi maydonni tuzatishni boshlaganda uning xato matni olib tashlanadi
+    // Clear a field's error message as soon as the user starts fixing it
     document.addEventListener('input', e => ui.clearFieldError(e.target));
     document.addEventListener('change', e => ui.clearFieldError(e.target));
 
-    // Parolni ko'rsatish / yashirish
+    // Show / hide password
     document.querySelectorAll('.password-toggle').forEach(btn => {
         btn.onclick = () => {
             const input = document.getElementById(btn.dataset.target);
@@ -190,7 +190,7 @@ function bindEvents() {
         await ui.withLoading(submitButton(form), 'Signing in...', async () => {
             try {
                 const { ok, data } = await api.loginUser(email, password);
-                // 401 (noto'g'ri email/parol) va 429 (blok) xabarlari serverdan keladi
+                // 401 (invalid email/password) and 429 (lockout) messages come from the server
                 if (!ok) return ui.showAlert(data.error || 'Invalid credentials.');
                 localStorage.setItem('token', data.token);
                 localStorage.setItem('user', JSON.stringify(data.user));
@@ -231,7 +231,7 @@ function bindEvents() {
         });
     };
 
-    // Logout (tasdiqlash modali orqali)
+    // Logout (via confirmation modal)
     document.getElementById('logoutBtn').onclick = () => logoutModal.show();
     document.getElementById('confirmLogoutBtn').onclick = () => {
         logoutModal.hide();
@@ -262,7 +262,7 @@ function bindEvents() {
         });
     };
 
-    // Delete Category / Delete Book (tasdiqlash modallari)
+    // Delete Category / Delete Book (confirmation modals)
     document.getElementById('confirmDeleteCategoryBtn').onclick = handleDeleteCategory;
     document.getElementById('confirmDeleteBookBtn').onclick = handleDeleteBook;
 
@@ -329,7 +329,7 @@ function bindEvents() {
         });
     };
 
-    // Search & Filter (qidiruv tanlangan status ichida ishlaydi)
+    // Search & Filter (search operates within the selected status)
     document.getElementById('searchInput').oninput = () => renderBookList();
     document.getElementById('filterStatus').onchange = () => renderBookList();
 }
@@ -347,8 +347,8 @@ function openEditModal(book) {
 }
 
 /**
- * Tasdiqlash modalidagi amalni bajaradi: so'rov davomida "Delete" tugmasida spinner,
- * Cancel/yopish tugmalari bloklanadi; oxirida modal yopiladi va hammasi tiklanadi.
+- Executes a confirmation modal action: shows a spinner on the "Delete" button during the request,
+- disables Cancel/close buttons, and hides the modal while restoring everything at the end.
  */
 async function runConfirmAction(modalEl, modal, confirmBtn, loadingText, action) {
     const dismissButtons = modalEl.querySelectorAll('[data-bs-dismiss="modal"]');

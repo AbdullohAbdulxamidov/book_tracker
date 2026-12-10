@@ -14,22 +14,22 @@ const { ensureTable: ensureLoginAttemptsTable } = require('./loginGuard');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Vercel/Render kabi reverse proxy ortida mijoz IP manzilini to'g'ri aniqlash
-// (login brute-force blokirovkasi req.ip ga tayanadi)
+// Accurately detect client IP behind a reverse proxy such as Vercel or Render
+// (login brute-force lockout relies on req.ip)
 app.set('trust proxy', 1);
 
-// 1. HTTP Security Headers (Bootstrap CDN ishlashi uchun CSP moslangan)
+// 1. HTTP Security Headers (CSP disabled so Bootstrap CDN loads without issues)
 app.use(helmet({
   contentSecurityPolicy: false
 }));
 
-// 2. CORS konfiguratsiyasi
+// 2. CORS configuration
 app.use(cors());
 
-// 3. Request Size Limit (DDoS va katta payload hujumlaridan himoya)
+// 3. Request Size Limit (protection against DDoS and oversized payloads)
 app.use(express.json({ limit: '10kb' }));
 
-// 4. Rate Limiting (15 daqiqada bitta IP dan maksimal 100 ta API so'rov)
+// 4. Rate Limiting (max 100 API requests per IP every 15 minutes)
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
@@ -38,7 +38,7 @@ const apiLimiter = rateLimit({
   message: { error: 'Too many requests from this IP, please try again after 15 minutes.' }
 });
 
-// Login va Register uchun yanada qattiqroq Brute-Force himoyasi (15 daqiqada 20 urinish)
+// Stricter brute-force rate limit for Login and Register (20 attempts per 15 minutes)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
@@ -64,25 +64,25 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
-// Noma'lum API yo'llari index.html emas, JSON 404 qaytaradi
+// Unknown API routes return JSON 404 instead of index.html
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'API endpoint not found' });
 });
 
-// Frontend static fayllarini Express orqali uzatish
+// Serve frontend static files through Express
 app.use(express.static(path.join(__dirname, '../client')));
 
-// SPA fallback: "/", "/register" va boshqa frontend yo'llari index.html ni oladi (404 bo'lmaydi)
+// SPA fallback: "/", "/register", and other frontend routes serve index.html (avoiding 404s)
 app.get('/{*splat}', (req, res) => {
   res.sendFile(path.join(__dirname, '../client/index.html'));
 });
 
-// Brute-force himoyasi jadvalini oldindan tayyorlab qo'yish (xato bo'lsa, birinchi login so'rovida qayta urinadi)
+// Prepare the brute-force protection table upfront (retries on the first login request if it fails)
 ensureLoginAttemptsTable().catch((err) => {
   console.error('Failed to prepare login_attempts table:', err.message);
 });
 
-// Lokal muhitda portga ulanish, Vercel'da esa serverless eksport
+// Bind to a port locally, and export the app as a serverless handler on Vercel
 if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);

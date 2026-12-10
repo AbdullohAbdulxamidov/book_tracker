@@ -1,13 +1,13 @@
 const pool = require('./db');
 
-// Brute-force himoyasi: 3 ta ketma-ket xato urinish => 1 soatlik blok.
-// Holat faqat serverda (PostgreSQL) saqlanadi va (email, IP) juftligi bo'yicha kuzatiladi.
+// Brute-force protection: 3 consecutive failed attempts => 1-hour lock.
+// State is stored solely on the server (PostgreSQL) and tracked per (email, IP) pair.
 const MAX_FAILED_ATTEMPTS = 3;
 const LOCK_MINUTES = 60;
 
 let tableReady = null;
 
-// Jadvalni bir marta yaratadi (migratsiyani qo'lda ishga tushirish shart emas)
+// Creates the table once (no need to run migrations manually)
 function ensureTable() {
   if (!tableReady) {
     tableReady = pool.query(`
@@ -20,7 +20,7 @@ function ensureTable() {
         PRIMARY KEY (email, ip_address)
       )
     `).catch((err) => {
-      tableReady = null; // keyingi so'rovda qayta urinish
+      tableReady = null; // retry on the next request
       throw err;
     });
   }
@@ -28,8 +28,8 @@ function ensureTable() {
 }
 
 /**
- * Parol tekshirilishidan OLDIN urinishni atomar tarzda "band qiladi".
- * Qator FOR UPDATE bilan qulflanadi, shuning uchun parallel so'rovlar ham limitni chetlab o'ta olmaydi.
+ * Atomically "reserves" an attempt BEFORE password verification.
+ * The row is locked with FOR UPDATE so concurrent requests cannot bypass the limit.
  *
  * @returns {{ blocked: true, minutesLeft: number } | { blocked: false, attemptNumber: number, attemptsRemaining: number }}
  */
@@ -56,13 +56,13 @@ async function reserveLoginAttempt(email, ip) {
     );
     const row = rows[0];
 
-    // Blok hali amal qilmoqda: to'g'ri parol bo'lsa ham rad etiladi
+    // Lock is still active: rejected even if the password is correct
     if (row.is_locked) {
       await client.query('COMMIT');
       return { blocked: true, minutesLeft: row.minutes_left };
     }
 
-    // Avvalgi blok muddati tugagan bo'lsa, hisob yangi tsikl uchun 1 dan boshlanadi
+    // If a previous lock has expired, start counting from 1 for a new cycle
     const attemptNumber = row.had_lock ? 1 : row.failed_count + 1;
     const lockNow = attemptNumber >= MAX_FAILED_ATTEMPTS;
 
@@ -89,7 +89,7 @@ async function reserveLoginAttempt(email, ip) {
   }
 }
 
-// Muvaffaqiyatli login: hisoblagich 0 ga tushiriladi (yozuv o'chiriladi)
+// Successful login: resets the counter (deletes the record)
 async function clearLoginAttempts(email, ip) {
   await ensureTable();
   await pool.query('DELETE FROM login_attempts WHERE email = $1 AND ip_address = $2', [email, ip]);

@@ -1,4 +1,4 @@
-// Lokal muhitda localhost:5000 ga, deploy qilinganda esa joriy domenning /api yo'liga ulanadi
+// Connects to localhost:5000 locally, or to /api on the current domain when deployed
 const API_BASE =
     window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
         ? 'http://localhost:5000/api' : '/api';
@@ -12,7 +12,7 @@ function getHeaders(isJson = true) {
     return headers;
 }
 
-// Javob JSON bo'lmasa ham (masalan, proxy xatosi) ilova yiqilmasligi uchun
+// Prevents the app from crashing if the response is not valid JSON (e.g., a proxy error)
 async function parseResponse(res) {
     let data = {};
     try {

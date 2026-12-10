@@ -7,7 +7,7 @@ const router = express.Router();
 // Protect all category routes
 router.use(authenticateToken);
 
-// READ: Foydalanuvchining barcha kategoriyalarini olish (GET /api/categories)
+// READ: Fetch all categories for the current user (GET /api/categories)
 router.get('/', async (req, res) => {
   try {
     const result = await pool.query(
