@@ -13,7 +13,6 @@ const router = express.Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const normalizeEmail = (email) => email.toLowerCase().trim().slice(0, 254);
-// With app.set('trust proxy', 1), req.ip returns the real client IP behind Vercel/proxy
 const clientIp = (req) => (req.ip || req.socket?.remoteAddress || 'unknown').slice(0, 64);
 
 function sendLocked(res, minutesLeft) {
@@ -47,7 +46,6 @@ router.post('/register', async (req, res) => {
   try {
     const normalizedEmail = normalizeEmail(email);
 
-    // Check if the email is already taken
     const userExists = await pool.query('SELECT id FROM users WHERE email = $1', [normalizedEmail]);
     if (userExists.rows.length > 0) {
       return res.status(409).json({ error: 'Email is already registered.' });
@@ -57,7 +55,6 @@ router.post('/register', async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    // Insert into database (Parameterized query - SQL injection protection)
     const newUser = await pool.query(
       'INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, name, email, created_at',
       [name.trim(), normalizedEmail, passwordHash]
@@ -85,7 +82,7 @@ router.post('/login', async (req, res) => {
   const ip = clientIp(req);
 
   try {
-    // Brute-force protection: record the attempt before verifying the password
+    // Brute-force protection
     const guard = await reserveLoginAttempt(normalizedEmail, ip);
     if (guard.blocked) {
       return sendLocked(res, guard.minutesLeft);
@@ -96,7 +93,6 @@ router.post('/login', async (req, res) => {
     const isMatch = user ? await bcrypt.compare(password, user.password_hash) : false;
 
     if (!isMatch) {
-      // 3rd failed attempt: immediate 1-hour lockout
       if (guard.attemptsRemaining === 0) {
         return sendLocked(res, LOCK_MINUTES);
       }
@@ -107,7 +103,6 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // Successful login: reset the failed attempts counter
     await clearLoginAttempts(normalizedEmail, ip);
 
     // Generate JWT token

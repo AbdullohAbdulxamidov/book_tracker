@@ -12,12 +12,9 @@ let pendingBook = null;
 const ROUTES = { login: '/', register: '/register' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// ---------- Validation rules (returns error message if invalid, or '' if valid) ----------
 const rules = {
     email: v => (EMAIL_RE.test(v) ? '' : 'Please enter a valid email address.'),
-    // Login: only checks that password is not empty (no length check)
     passwordRequired: v => (v ? '' : 'Password is required.'),
-    // Register: at least 6 characters
     newPassword: v => (v.length >= 6 ? '' : 'Password must be at least 6 characters.'),
     fullName: v => (v.length >= 3 ? '' : 'Full name must be at least 3 characters.'),
     minText: (label, min = 3) => v =>
@@ -26,10 +23,6 @@ const rules = {
     selected: message => v => (v ? '' : message)
 };
 
-/**
-- checks: [[inputId, value, ruleFn], ...]
-- Each field is validated individually; errors appear only under invalid fields.
- */
 function validateFields(form, checks) {
     ui.clearFieldErrors(form);
     let firstInvalid = null;
@@ -48,7 +41,6 @@ const val = id => document.getElementById(id).value;
 const trimmed = id => val(id).trim();
 const submitButton = form => form.querySelector('[type="submit"]');
 
-// ---------- Init ----------
 document.addEventListener('DOMContentLoaded', () => {
     editModal = new bootstrap.Modal(document.getElementById('editBookModal'));
     deleteCategoryModal = new bootstrap.Modal(document.getElementById('deleteCategoryModal'));
@@ -58,7 +50,6 @@ document.addEventListener('DOMContentLoaded', () => {
     renderApp();
 });
 
-// ---------- Session & routing ----------
 function getSessionUser() {
     const token = localStorage.getItem('token');
     let user = null;
@@ -75,13 +66,11 @@ function navigate(path, { replace = false } = {}) {
     history[replace ? 'replaceState' : 'pushState']({}, '', path);
 }
 
-// Renders the appropriate view based on login state and URL
 function renderApp({ loadData = true } = {}) {
     const user = getSessionUser();
     ui.toggleAuthView(user);
 
     if (user) {
-        // For authenticated users, redirect /register or other paths -> dashboard (/)
         navigate(ROUTES.login, { replace: true });
         if (loadData) refreshDashboard();
         return;
@@ -105,10 +94,6 @@ function goToAuthTab(tab) {
     navigate(tab === 'register' ? ROUTES.register : ROUTES.login);
 }
 
-/**
-- Reloads dashboard data.
-- highlight: { bookId?, categoryId? } - highlights the newly added/updated item with an animation.
- */
 async function refreshDashboard(highlight = {}) {
     try {
         const [catRes, bookRes] = await Promise.all([api.fetchCategories(), api.fetchBooks()]);
@@ -131,7 +116,6 @@ function renderBookList(highlightId = null) {
     ui.renderBooks(allBooks, openEditModal, openDeleteBookModal, highlightId);
 }
 
-// Clears auth data, resets state, and returns to Login (/)
 function endSession() {
     localStorage.clear();
     allBooks = [];
@@ -154,19 +138,14 @@ function endSession() {
     navigate(ROUTES.login);
 }
 
-// ---------- Events ----------
 function bindEvents() {
     document.getElementById('showLoginTab').onclick = () => goToAuthTab('login');
     document.getElementById('showRegisterTab').onclick = () => goToAuthTab('register');
 
-    // Browser Back/Forward buttons
     window.addEventListener('popstate', () => renderApp({ loadData: false }));
-
-    // Clear a field's error message as soon as the user starts fixing it
     document.addEventListener('input', e => ui.clearFieldError(e.target));
     document.addEventListener('change', e => ui.clearFieldError(e.target));
 
-    // Show / hide password
     document.querySelectorAll('.password-toggle').forEach(btn => {
         btn.onclick = () => {
             const input = document.getElementById(btn.dataset.target);
@@ -231,7 +210,7 @@ function bindEvents() {
         });
     };
 
-    // Logout (via confirmation modal)
+    // Logout
     document.getElementById('logoutBtn').onclick = () => logoutModal.show();
     document.getElementById('confirmLogoutBtn').onclick = () => {
         logoutModal.hide();
@@ -262,7 +241,7 @@ function bindEvents() {
         });
     };
 
-    // Delete Category / Delete Book (confirmation modals)
+    // Delete Category / Book
     document.getElementById('confirmDeleteCategoryBtn').onclick = handleDeleteCategory;
     document.getElementById('confirmDeleteBookBtn').onclick = handleDeleteBook;
 
@@ -329,12 +308,10 @@ function bindEvents() {
         });
     };
 
-    // Search & Filter (search operates within the selected status)
     document.getElementById('searchInput').oninput = () => renderBookList();
     document.getElementById('filterStatus').onchange = () => renderBookList();
 }
 
-// ---------- Book & category actions ----------
 function openEditModal(book) {
     const form = document.getElementById('editBookForm');
     ui.clearFieldErrors(form);
@@ -346,10 +323,6 @@ function openEditModal(book) {
     editModal.show();
 }
 
-/**
-- Executes a confirmation modal action: shows a spinner on the "Delete" button during the request,
-- disables Cancel/close buttons, and hides the modal while restoring everything at the end.
- */
 async function runConfirmAction(modalEl, modal, confirmBtn, loadingText, action) {
     const dismissButtons = modalEl.querySelectorAll('[data-bs-dismiss="modal"]');
     dismissButtons.forEach(btn => { btn.disabled = true; });

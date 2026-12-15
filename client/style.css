@@ -18,7 +18,6 @@ body {
     background-color: #6c757d;
 }
 
-/* Floating alert: positioned at the top, horizontally centered; does not shift page content */
 #alertBox {
     position: fixed;
     top: 20px;
@@ -32,7 +31,6 @@ body {
     box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
 }
 
-/* Password show/hide toggle button (inside input, on the right side) */
 .password-input {
     padding-right: 2.5rem;
 }
@@ -55,40 +53,35 @@ body {
     color: #212529;
 }
 
-/* Hide Edge/IE's built-in "reveal" button (to prevent duplicate eye icons) */
 .password-input::-ms-reveal,
 .password-input::-ms-clear {
     display: none;
 }
 
-/* Confirmation modals use the same border-radius as cards */
 .confirm-modal .modal-content {
     border-radius: 10px;
 }
 
-/* Books table: Title & Author column adapts to content (up to the longest title/author),
-   but does not exceed 45% of the table width - longer text wraps cleanly onto new lines */
 .table-responsive {
     container-type: inline-size;
 }
 
 .books-table .col-title {
-    width: 1%; /* shrinks the column down to its content width */
+    width: 1%;
     padding-right: 1.5rem;
 }
 
 .books-table th.col-title {
-    white-space: nowrap; /* prevents header from wrapping onto two lines for short titles */
+    white-space: nowrap;
 }
 
 .books-table .title-cell {
     width: max-content;
-    max-width: 320px; /* fallback for browsers that do not support cqw */
-    max-width: max(45cqw, 313px); /* 45% (on screens narrower than 768px: 696px * 45%) */
+    max-width: 320px;
+    max-width: max(45cqw, 313px);
     overflow-wrap: anywhere;
 }
 
-/* Smooth highlight animation for newly added / edited records */
 @keyframes recordFlash {
     0% {
         background-color: rgba(13, 110, 253, 0.18);
@@ -123,8 +116,6 @@ body {
     }
 }
 
-/* On screens narrower than 768px, the table preserves its 768px width and enables horizontal scrolling
-   (768px viewport: 720px container - 2 x 12px padding = 696px) */
 @media (max-width: 767.98px) {
     .table-responsive > .books-table {
         min-width: 696px;

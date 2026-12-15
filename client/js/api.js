@@ -12,7 +12,6 @@ function getHeaders(isJson = true) {
     return headers;
 }
 
-// Prevents the app from crashing if the response is not valid JSON (e.g., a proxy error)
 async function parseResponse(res) {
     let data = {};
     try {

@@ -1,7 +1,6 @@
 const pool = require('./db');
 
-// Brute-force protection: 3 consecutive failed attempts => 1-hour lock.
-// State is stored solely on the server (PostgreSQL) and tracked per (email, IP) pair.
+// Brute-force protection: 3 consecutive failed attempts => 1-hour lock
 const MAX_FAILED_ATTEMPTS = 3;
 const LOCK_MINUTES = 60;
 
@@ -28,9 +27,6 @@ function ensureTable() {
 }
 
 /**
- * Atomically "reserves" an attempt BEFORE password verification.
- * The row is locked with FOR UPDATE so concurrent requests cannot bypass the limit.
- *
  * @returns {{ blocked: true, minutesLeft: number } | { blocked: false, attemptNumber: number, attemptsRemaining: number }}
  */
 async function reserveLoginAttempt(email, ip) {
@@ -62,7 +58,6 @@ async function reserveLoginAttempt(email, ip) {
       return { blocked: true, minutesLeft: row.minutes_left };
     }
 
-    // If a previous lock has expired, start counting from 1 for a new cycle
     const attemptNumber = row.had_lock ? 1 : row.failed_count + 1;
     const lockNow = attemptNumber >= MAX_FAILED_ATTEMPTS;
 

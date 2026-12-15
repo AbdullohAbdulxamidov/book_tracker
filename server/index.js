@@ -6,6 +6,7 @@ const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
 const pool = require('./db');
+const { ensureSchema } = require('./db');
 const authRoutes = require('./routes/authRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const bookRoutes = require('./routes/bookRoutes');
@@ -14,11 +15,10 @@ const { ensureTable: ensureLoginAttemptsTable } = require('./loginGuard');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Accurately detect client IP behind a reverse proxy such as Vercel or Render
-// (login brute-force lockout relies on req.ip)
+// Accurately detect client IP
 app.set('trust proxy', 1);
 
-// 1. HTTP Security Headers (CSP disabled so Bootstrap CDN loads without issues)
+// 1. HTTP Security Headers
 app.use(helmet({
   contentSecurityPolicy: false
 }));
@@ -26,10 +26,10 @@ app.use(helmet({
 // 2. CORS configuration
 app.use(cors());
 
-// 3. Request Size Limit (protection against DDoS and oversized payloads)
+// 3. Request Size Limit
 app.use(express.json({ limit: '10kb' }));
 
-// 4. Rate Limiting (max 100 API requests per IP every 15 minutes)
+// 4. Rate Limiting
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
@@ -38,7 +38,7 @@ const apiLimiter = rateLimit({
   message: { error: 'Too many requests from this IP, please try again after 15 minutes.' }
 });
 
-// Stricter brute-force rate limit for Login and Register (20 attempts per 15 minutes)
+// Stricter brute-force rate limit
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 20,
@@ -77,12 +77,11 @@ app.get('/{*splat}', (req, res) => {
   res.sendFile(path.join(__dirname, '../client/index.html'));
 });
 
-// Prepare the brute-force protection table upfront (retries on the first login request if it fails)
-ensureLoginAttemptsTable().catch((err) => {
-  console.error('Failed to prepare login_attempts table:', err.message);
+// Initialize all database tables upfront (users, categories, books, login_attempts)
+Promise.all([ensureSchema(), ensureLoginAttemptsTable()]).catch((err) => {
+  console.error('Failed to initialize database tables:', err.message);
 });
 
-// Bind to a port locally, and export the app as a serverless handler on Vercel
 if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);

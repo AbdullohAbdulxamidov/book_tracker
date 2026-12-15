@@ -4,10 +4,8 @@ const authenticateToken = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
-// Protect all category routes
 router.use(authenticateToken);
 
-// READ: Fetch all categories for the current user (GET /api/categories)
 router.get('/', async (req, res) => {
   try {
     const result = await pool.query(
@@ -21,7 +19,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// CREATE: Create new category (POST /api/categories)
 router.post('/', async (req, res) => {
   const { name } = req.body;
   if (!name || !name.trim()) {
@@ -35,7 +32,7 @@ router.post('/', async (req, res) => {
     );
     res.status(201).json(newCategory.rows[0]);
   } catch (err) {
-    if (err.code === '23505') { // PostgreSQL unique constraint error
+    if (err.code === '23505') {
       return res.status(409).json({ error: 'You already have a category with this name' });
     }
     console.error(err.message);
@@ -43,7 +40,6 @@ router.post('/', async (req, res) => {
   }
 });
 
-// DELETE: Delete a category (DELETE /api/categories/:id)
 router.delete('/:id', async (req, res) => {
   const { id } = req.params;
   try {

@@ -5,22 +5,16 @@ export function escapeHtml(text) {
     return div.innerHTML;
 }
 
-// ---------- Floating alert ----------
 let alertTimer = null;
 
 export function showAlert(message, type = 'danger') {
     const alertBox = document.getElementById('alertBox');
     alertBox.textContent = message;
     alertBox.className = `alert alert-${type}`;
-    clearTimeout(alertTimer); // prevents a new alert from closing early due to an old timer
+    clearTimeout(alertTimer);
     alertTimer = setTimeout(() => alertBox.classList.add('d-none'), 4000);
 }
 
-// ---------- Loading state for async buttons ----------
-/**
-- Disables the button during the request, shows a spinner + text, and
-- restores its original state regardless of outcome (finally).
- */
 export async function withLoading(button, loadingText, task) {
     const originalHtml = button.innerHTML;
     const wasDisabled = button.disabled;
@@ -37,14 +31,11 @@ export async function withLoading(button, loadingText, task) {
     }
 }
 
-// Briefly highlights a newly added/updated record with an animation
 function flash(el) {
     el.classList.add('record-flash');
     el.addEventListener('animationend', () => el.classList.remove('record-flash'), { once: true });
 }
 
-// ---------- Inline field validation ----------
-// Error text is placed below the input (or below the [data-field] wrapper)
 function errorAnchor(input) {
     return input.closest('[data-field]') || input;
 }
@@ -71,7 +62,6 @@ export function clearFieldErrors(container) {
     container.querySelectorAll('.field-error').forEach(el => el.remove());
 }
 
-// ---------- Password visibility ----------
 export function setPasswordVisible(toggleBtn, visible) {
     const input = document.getElementById(toggleBtn.dataset.target);
     input.type = visible ? 'text' : 'password';
@@ -80,7 +70,6 @@ export function setPasswordVisible(toggleBtn, visible) {
     toggleBtn.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
 }
 
-// ---------- Views ----------
 export function toggleAuthView(user) {
     const isLoggedIn = Boolean(user);
     const navUser = document.getElementById('navUserSection');
@@ -99,7 +88,6 @@ export function showAuthTab(tab) {
     document.getElementById('registerForm').classList.toggle('d-none', isLogin);
 }
 
-// Repopulates the select with placeholder + categories while preserving the selected value
 function fillCategorySelect(select, categories) {
     const previous = select.value;
     select.innerHTML = '<option value="" selected disabled>Select Category</option>';
@@ -140,7 +128,6 @@ export function renderBooks(books, onEdit, onDelete, highlightId = null) {
     const search = document.getElementById('searchInput').value.trim().toLowerCase();
     const statusFilter = document.getElementById('filterStatus').value;
 
-    // Filter by status first, then filter those results by search query
     const filtered = books
         .filter(b => statusFilter === 'ALL' || b.status === statusFilter)
         .filter(b =>
